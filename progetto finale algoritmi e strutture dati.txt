@@ -1,0 +1,270 @@
+package alberoBinario;
+
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.Stack;
+
+public class Albero<T> {
+	
+		private NodoPFFS<T> radice;
+		private int numNodi=0;
+		private int numFoglie;
+
+		
+	//costruttore della radice dell'albero
+	public NodoPFFS<T> aggiungiRadice(T info){
+		
+		if (radice!=null){
+				System.out.println("ERRORE : è già presente una radice");
+            return null;
+			}
+		//creazione della radice
+		radice=new NodoPFFS<T>(info);
+		//il padre della radice è settato a null (non ha padre)
+		radice.setPadre(null);
+		//non ha senso che la radice abbia un fratello
+		radice.setFratello(null);
+		numNodi++;
+		numFoglie=1;
+	
+			
+	return radice;
+	}
+	
+	//costruttore di un figlio di un padre u
+	public NodoPFFS<T> aggiungiFiglio(NodoPFFS<T> u,T info){
+			
+			if(u.getFiglio()!=null) {
+			return aggiungiFratello(u.getFiglio(),info);
+			}
+			NodoPFFS<T> v =new NodoPFFS<T>(info);
+			v.setPadre(u);
+			u.setFiglio(v);
+			numNodi++;
+			if(numFoglie==1) {
+				numFoglie++;
+			}
+		return v;
+	}
+	
+	public NodoPFFS<T> aggiungiFratello(NodoPFFS<T> u,T info){
+		if(u.getFratello()!=null)
+			return aggiungiFratello(u.getFratello(),info);
+		NodoPFFS<T> v = new NodoPFFS<T>(info);
+		v.setPadre(u.getPadre());
+		u.setFratello(v);
+		numNodi++;
+		return v;
+	}
+	
+	//sostituzione della vecchia radice diventando figlia della nuova radice
+	public NodoPFFS<T> sostituzioneRadice(T info){
+		if(radice==null) {
+			return null;
+			}
+		NodoPFFS<T> nuovaRadice = new NodoPFFS<T>(info);
+		radice.setPadre(nuovaRadice);
+		nuovaRadice.setFiglio(radice);
+		nuovaRadice.setPadre(null);// necessario?
+		nuovaRadice.setFratello(null);
+		radice=nuovaRadice;//?
+		numNodi++;
+	
+		
+		return nuovaRadice;
+	}
+	
+	//visita in profondità
+	public LinkedList<T> visitaProfondita() {
+		
+			Stack<NodoPFFS<T>> p = new Stack<NodoPFFS<T>>(); 	
+			LinkedList<T> nodiAlbero = new LinkedList<T>();			
+			p.push(radice);
+			while (!p.isEmpty()){
+				NodoPFFS<T> u = p.pop();
+				if (u!=null){
+					
+					nodiAlbero.add(u.getInfo());
+					p.push(u.getFratello());			
+					p.push(u.getFiglio());			
+				}
+			}
+			return nodiAlbero;
+		
+	}
+	
+	//visita in ampiezza
+	public LinkedList<T> visitaAmpiezza(){
+		LinkedList<NodoPFFS<T>> c=new LinkedList<NodoPFFS<T>>(); 
+		LinkedList<T> listaNodi=new LinkedList<T>(); 
+		c.add(radice); 
+		while (!c.isEmpty()){
+			NodoPFFS<T> u=c.remove(); //si toglie il primo elemento dalla lista
+			if(u!=null){
+				listaNodi.add(u.getInfo());	//viene presa l'informazione dal nodo.
+				
+				c.add(u.getFiglio());			// Si inseriscono nella coda
+				c.add(u.getFratello());			// i nodi ''aperti'', da visitare.
+			}
+		}
+		return listaNodi;
+	}
+	
+	//restituzione numero di nodi nell'albero
+	public int numeroNodi() {
+		return numNodi;
+	}
+	
+	
+	// dato un nodo restituire numero dei suoi figli.
+	public int numeroFigli(NodoPFFS<T> u) {
+		if(u.getFiglio()==null)	 // se non ha figli entra qua
+			return 0;
+		int numerofigli=1;	// se ha passato il controllo precedente significa che ha almeno un figlio
+		NodoPFFS<T> temp = u.getFiglio();//non voglio ricontare il figlio di u e inizializzo temp già come figlio e cerco i fratelli
+		while(temp.getFratello()!=null) {
+			numerofigli++;
+			temp=temp.getFratello();
+		}
+		
+		return numerofigli;
+	}
+	
+	// dato un nodo restituire le info dei suoi figli.
+	public LinkedList<T> infoFigli(NodoPFFS<T> u) {
+		if(u.getFiglio()==null)
+			return null;
+		
+		LinkedList<T> infoFigli = new LinkedList<T>();			
+		NodoPFFS<T> temp = u.getFiglio();
+		while(temp!=null) {
+			infoFigli.add(temp.getInfo());
+			temp=temp.getFratello();
+			}
+		return infoFigli;
+	}
+
+	// restituire il contenuto di un nodo in NodoPFFS <---
+	
+	//cambia il contenuto di un nodo in NodoPFFS <---
+	
+	//restituire la radice dell'albero
+	public NodoPFFS<T> getRadice(){
+		return radice;
+	}
+	
+	//restituisce l'altezza
+	public int altezza (NodoPFFS<T> u) {
+		if(u==null)
+		           return 0;
+		  int  valoreAltezzaSinistra = altezza(u.getFiglio());
+		  int  valoreAltezzaDestra   = altezza(u.getFratello());
+		    return 1 + Math.max(valoreAltezzaDestra, valoreAltezzaSinistra);
+		    
+		}
+	
+	//calcola e restituisce il numero di foglie ricorsivamente
+	public int contaFoglie(NodoPFFS<T> a) {
+		if (a == null) 
+			return 0;
+	    if (a.getFiglio() == null && a.getFratello() == null) // se foglia allora +1
+	    	return 1;
+	    
+	    int fogliesx = contaFoglie(a.getFiglio()); //visita sottoalb. sin.
+	    int fogliedx = contaFoglie(a.getFratello());   //visita sottoalb. des.
+	    return fogliesx + fogliedx;             
+	    
+	  }
+	
+
+	//calcola il livello di un nodo iterativamente
+	public int livelloNodo(NodoPFFS<T> u) {
+		int livello=0;
+		NodoPFFS<T> temp = u;
+		while(temp.getPadre()!=null) {
+			livello++;
+			temp=temp.getPadre();
+		}
+		return livello;
+		
+	}
+	
+	public String toString() {
+		String[] t = {""};
+		f(radice,t);
+		
+		t[0]=t[0].substring(0 , t[0].length() - 1);
+		return t[0];
+	}
+
+	
+	private void f(NodoPFFS<T> v, String[] t) {
+		if(v==null) {
+			t[0]=t[0];
+			
+			return;
+		}	
+		
+		if(v.getFiglio()!=null)
+			t[0]=t[0]+v.getInfo().toString()+"[";
+		else
+			t[0]=t[0]+v.getInfo().toString();
+		
+		f(v.getFiglio(),t);
+		
+		if(v.getFratello()!=null)
+			t[0]=t[0]+",";
+		
+		f(v.getFratello(),t);
+		
+		if(v.getFratello()==null)
+			t[0]=t[0]+"]";
+
+
+	}
+}		
+	
+/////////////////////////////////////////////////////////////////////	
+package alberoBinario;
+
+public class NodoPFFS <T>{
+	private T info;
+	private NodoPFFS<T> figlio, padre, fratello;
+	
+	public NodoPFFS(T x) {
+		info=x;
+	}
+	public T getInfo() {
+		return info;
+	}
+	public void setInfo(T info) {
+		this.info = info;
+	}
+	public NodoPFFS<T> getFiglio() {
+		return figlio;
+	}
+	public void setFiglio(NodoPFFS<T> figlio) {
+		this.figlio = figlio;
+	}
+	public NodoPFFS<T> getPadre() {
+		return padre;
+	}
+	public void setPadre(NodoPFFS<T> padre) {
+		this.padre = padre;
+	}
+	public NodoPFFS<T> getFratello() {
+		return fratello;
+	}
+	public void setFratello(NodoPFFS<T> fratello) {
+		this.fratello = fratello;
+	}
+	//restituisce il contenuto di un determinato nodo
+	public T contenutoNodo(NodoPFFS<T> u){
+		return u.getInfo();
+	}
+	//cambia il contenuto di un nodo
+	public void cambiaInfo(NodoPFFS<T> u,T nuovaInfo) {
+		u.setInfo(nuovaInfo);
+	}
+
+}
